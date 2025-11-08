@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تأكيد الاتفاقية — CIA F.LM95</title>
+<style>
+:root {
+  --main-bg: linear-gradient(135deg,#0f1724,#1e293b);
+  --accent: #0ea5a9;
+  --accent2: #2563eb;
+  --card-bg: #1e293b;
+  --input-bg: #2e3a59;
+  --text-light: #aaa;
+}
+
+* {box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif;}
+
+body {
+  margin:0;
+  padding:0;
+  background: var(--main-bg);
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  min-height:100vh;
+  color:#fff;
+}
+
+.container {
+  background: var(--card-bg);
+  border-radius:25px;
+  box-shadow:0 15px 50px rgba(0,0,0,0.6);
+  padding:40px;
+  max-width:750px;
+  width:95%;
+  margin:30px 0;
+  animation: fadeIn 1s ease-in-out;
+}
+
+h1 {
+  text-align:center;
+  font-size:32px;
+  margin-bottom:25px;
+  background: linear-gradient(to right,var(--accent),var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+textarea {
+  width:100%;
+  height:250px;
+  padding:20px;
+  border-radius:20px;
+  border:none;
+  background:#111827;
+  color:#fff;
+  font-size:14px;
+  line-height:1.7;
+  resize:none;
+  overflow-y:scroll;
+  box-shadow:0 8px 25px rgba(0,0,0,0.4);
+}
+
+label {
+  display:block;
+  margin:15px 0 5px;
+  font-weight:600;
+}
+
+input[type=text], input[type=number], input[type=email] {
+  width:100%;
+  padding:15px;
+  border-radius:15px;
+  border:none;
+  background: var(--input-bg);
+  color:#fff;
+  font-size:14px;
+  margin-bottom:15px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.25);
+  transition:0.3s;
+}
+input[type=text]:focus, input[type=number]:focus, input[type=email]:focus {
+  outline:none;
+  box-shadow:0 6px 25px rgba(0,234,255,0.6);
+}
+
+.btn {
+  display:inline-block;
+  padding:15px 25px;
+  border-radius:15px;
+  border:none;
+  background: linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+  transition:0.3s;
+  margin-top:10px;
+  box-shadow:0 6px 25px rgba(0,0,0,0.35);
+}
+.btn:hover{opacity:0.9; transform: translateY(-2px); box-shadow:0 8px 30px rgba(0,0,0,0.45);}
+.btn.disabled{
+  opacity:0.5;
+  cursor:not-allowed;
+}
+
+@keyframes fadeIn{
+  0%{opacity:0; transform: translateY(-20px);}
+  100%{opacity:1; transform: translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>تأكيد الاتفاقية — CIA</h1>
+
+  <textarea readonly>
+مرحباً، قبل استخدام خدماتنا يجب قراءة هذه الاتفاقية بعناية:
+
+1. أنت توافق على الالتزام بقوانين السيرفر وعدم نشر محتوى مخالف.
+2. البيانات التي تقدمها يجب أن تكون صحيحة.
+3. أي انتهاك للاتفاقية قد يؤدي إلى حظر أو إجراءات قانونية.
+4. تحتفظ الإدارة بحق تعديل هذه الاتفاقية في أي وقت.
+5. أي بيانات تُرسل تُخزن على خادم الإدارة لغرض التحقق.
+  </textarea>
+
+  <label>الاسم الكامل:</label>
+  <input type="text" id="name" placeholder="مثال: محمد أمين">
+
+  <label>العمر:</label>
+  <input type="number" id="age" placeholder="مثال: 21">
+
+  <label>ID:</label>
+  <input type="text" id="id" placeholder="مثال: CS-01">
+
+  <label>البريد الإلكتروني (Gmail):</label>
+  <input type="email" id="email" placeholder="مثال: example@gmail.com">
+
+  <button id="sendCode" class="btn disabled" disabled>طلب رمز التحقق</button>
+
+  <label style="margin-top:15px;">أدخل رمز التحقق:</label>
+  <input type="number" id="verifyCode" placeholder="رمز التحقق" disabled>
+
+  <button id="confirmBtn" class="btn disabled" disabled>تأكيد الاتفاقية</button>
+</div>
+
+<script>
+const WEBHOOK_URL = "https://discord.com/api/webhooks/1436499332261085367/RKdcY8PlyPkwcGdosZo0PTswu02G9FKobPtVv-gdAUd8SXH8AZZgAI0qxZiumGTSy-FY";
+
+const nameInput = document.getElementById('name');
+const ageInput = document.getElementById('age');
+const idInput = document.getElementById('id');
+const emailInput = document.getElementById('email');
+const sendCode = document.getElementById('sendCode');
+const verifyCodeInput = document.getElementById('verifyCode');
+const confirmBtn = document.getElementById('confirmBtn');
+
+let generatedCode = null;
+
+function checkFields(){
+  if(nameInput.value.trim() && ageInput.value.trim() && idInput.value.trim() && emailInput.value.trim()){
+    sendCode.disabled = false;
+    sendCode.classList.remove('disabled');
+  } else {
+    sendCode.disabled = true;
+    sendCode.classList.add('disabled');
+  }
+}
+
+[nameInput, ageInput, idInput, emailInput].forEach(el=>el.addEventListener('input', checkFields));
+
+sendCode.addEventListener('click', ()=>{
+  generatedCode = Math.floor(100000 + Math.random()*900000);
+  alert("رمز التحقق الخاص بك: " + generatedCode);
+  verifyCodeInput.disabled = false;
+  confirmBtn.disabled = false;
+  confirmBtn.classList.remove('disabled');
+
+  fetch(WEBHOOK_URL, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      content:`📄 **طلب رمز تحقق**\nالاسم: ${nameInput.value}\nالعمر: ${ageInput.value}\nID: ${idInput.value}\nGmail: ${emailInput.value}\nرمز التحقق: ${generatedCode}`
+    })
+  });
+});
+
+confirmBtn.addEventListener('click', ()=>{
+  if(Number(verifyCodeInput.value) !== generatedCode){
+    alert("رمز التحقق غير صحيح!");
+    return;
+  }
+
+  fetch(WEBHOOK_URL, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({content:`✅ **تم توقيع الاتفاقية بنجاح**\nالاسم: ${nameInput.value}\nالعمر: ${ageInput.value}\nID: ${idInput.value}\nGmail: ${emailInput.value}`})
+  }).then(res=>{
+    if(res.ok){
+      alert("تم تأكيد الاتفاقية بنجاح!");
+    } else {
+      alert("فشل الإرسال. حاول مرة أخرى.");
+    }
+  }).catch(err=>alert('خطأ بالإرسال: '+err));
+});
+</script>
+
+</body>
+</html>
